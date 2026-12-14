@@ -12,9 +12,11 @@ import {
   X,
   Smartphone,
   Download,
-  CheckCircle2
+  CheckCircle2,
+  LogOut
 } from 'lucide-react';
 import { useWorkPulse } from '../../context/WorkPulseContext';
+import { useAuth } from '../../context/AuthContext';
 import { NavigationSection } from '../../types';
 
 interface MobileNavProps {
@@ -24,6 +26,7 @@ interface MobileNavProps {
 
 export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
   const { activeSection, setActiveSection, state, missedStats, pwaState, installApp } = useWorkPulse();
+  const { signOut } = useAuth();
 
   if (!isOpen) return null;
 
@@ -135,16 +138,27 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
             </div>
           )}
 
-          <div className="p-4 border-t border-navy-500 bg-navy-950">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-navy-800 border border-gold-500 flex items-center justify-center font-display text-gold-500 text-xs">
+          <div className="p-4 border-t border-navy-500 bg-navy-950 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-8 h-8 bg-navy-800 border border-gold-500 flex items-center justify-center font-display text-gold-500 text-xs shrink-0">
                 {state.userSettings.userInitials}
               </div>
-              <div className="text-xs">
-                <div className="font-bold text-cream-200">{state.userSettings.userName}</div>
-                <div className="text-[10px] text-slate-450">{state.userSettings.userRole}</div>
+              <div className="text-xs min-w-0">
+                <div className="font-bold text-cream-200 truncate">{state.userSettings.userName}</div>
+                <div className="text-[10px] text-slate-450 truncate">{state.userSettings.userRole}</div>
               </div>
             </div>
+            <button
+              onClick={async () => {
+                onClose();
+                await signOut();
+              }}
+              className="p-2 text-slate-350 hover:text-red-400 border border-navy-600 bg-navy-900 shrink-0"
+              title="Sign Out"
+              aria-label="Sign Out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useWorkPulse } from '../../context/WorkPulseContext';
 import { CURRENT_DATE_STR } from '../../services/sampleData';
+import { SyncStatusBadge } from './SyncStatusBadge';
 
 interface HeaderProps {
   onToggleMobileMenu: () => void;
@@ -98,7 +99,10 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, isMobileMenu
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-2.5 sm:gap-3.5">
+        {/* Cloud Sync Indicator */}
+        <SyncStatusBadge />
+
         {/* Date display pill with geometric border */}
         <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-navy-800 border border-navy-500 text-xs font-mono text-slate-350 chamfer-tr">
           <Calendar className="w-3.5 h-3.5 text-gold-500" />

@@ -19,47 +19,35 @@
 
 ## Phase Execution Checklist
 
-### Phase 1: Repository Foundation, Design Tokens & Core Layout
-- [x] Initialized Vite + React + TypeScript + Tailwind CSS configuration
-- [x] Established exact color palette tokens, typography rules & geometric CSS styles
-- [x] Built responsive sidebar navigation with gold active indicators and mobile drawer
-- [x] Implemented global header with current date, personalized greeting & notifications trigger
+### Phase 1: Existing Architecture & LocalStorage Schema Inspection
+- [x] Inspected existing React + Vite + TypeScript + Tailwind CSS + Recharts codebase
+- [x] Audited `workpulse_storage_v2` LocalStorage schema and entity relationships (`Task`, `TaskProgressUpdate`, `DailyReport`, `TrackingSchedule`, `Blocker`, `Doubt`, `LearningEntry`, `InAppNotification`, `UserSettings`)
 
-### Phase 2: Centralized Storage Engine & Data Models
-- [x] Versioned LocalStorage schema (v1.0.0) with migration handler and error recovery
-- [x] Complete TypeScript interfaces for Tasks, Daily Reports, Updates, Schedules, Blockers, Doubts, Learning Entries, Settings
-- [x] Seed realistic demonstration dataset reflecting an active software engineer / designer journal
-- [x] Built Task Management module with dual Table & Board view modes, search, filters, and full progress history
+### Phase 2: Supabase Client, Environment & Authentication Architecture
+- [x] Installed `@supabase/supabase-js` and configured `src/lib/supabase.ts` with dynamic session persistence (`Remember session` toggle)
+- [x] Added `.env.example`, `src/vite-env.d.ts`, and `.gitignore` exclusions for `.env*` secrets
+- [x] Built `src/context/AuthContext.tsx` with session restoration, password recovery handling, route protection, and owner authorization verification
+- [x] Built `src/components/auth/AuthPage.tsx` preserving WorkPulse's exact Navy/Gold/Red editorial identity (`"YOUR WORK. YOUR PROGRESS."`), login, owner-only initial registration, forgot password, reset password, and unauthorized access guard
 
-### Phase 3: Daily Work Logs & Multi-Task Reporting
-- [x] Daily report creation & editing with progressive disclosure
-- [x] Multi-task entries per report with time estimation, actuals, status, blockers, and doubts
-- [x] Task history preservation: append-only progress log without overwriting past work
-- [x] Daily performance rating (1-5) and reflection notes
-- [x] Tomorrow's priorities & carried-forward task planning
+### Phase 3: Cloud PostgreSQL Schema & Row Level Security
+- [x] Created `supabase/migrations/001_initial_schema.sql` with UUID primary keys, timestamps, FK relationships (`task_updates`, `work_log_task_entries`, `blockers`, `doubts`), `enforce_auth_user_id()` triggers, and `set_updated_at()` triggers
+- [x] Created `supabase/migrations/002_rls_security_and_realtime.sql` enabling RLS on all 11 tables, owner-only authorization policies (`is_workspace_authorized`), `get_registration_status()` / `get_my_authorization()` RPCs, atomic `handle_new_auth_user()` owner claim trigger, and `supabase_realtime` publication
 
-### Phase 4: Tracking Schedules, Missed Entry Detection & Calendar
-- [x] Schedule configuration (Daily, Weekly, Monthly frequencies with weekday selections)
-- [x] Deterministic date-based missed-entry detection (no background timers, timezone aware)
-- [x] Backfill entry workflow for missed periods
-- [x] Full interactive Calendar (Monthly & Weekly views) with status indicators and quick-open daily reports
+### Phase 4: One-Time LocalStorage to Cloud Migration
+- [x] Built `src/services/migrationService.ts` with deterministic per-user UUID mapping (`legacyIdToUuid`) for idempotent migration without duplicate imports
+- [x] Built `src/components/auth/MigrationScreen.tsx` showing record summary, progress bar, cloud count verification, and safe cleanup of legacy storage only after verified confirmation
 
-### Phase 5: Performance Analytics, Blockers & Learning Journal
-- [x] Key productivity indicators (Total tasks, completion rates, carried forward, avg rating)
-- [x] Custom Recharts visualisations styled in Navy/Gold/Red aesthetic
-- [x] Dedicated Blockers & Doubts issue tracker with severity and status flows
-- [x] Learning Journal with tech tags, confidence metrics, and growth timeline
+### Phase 5 & 6: Cloud CRUD, Conflict Handling & Realtime Synchronization
+- [x] Built `src/services/cloudSyncService.ts` with retry backoff, optimistic concurrency checks (`updated_at`), and relational `work_log_task_entries` + `task_updates` synchronization
+- [x] Upgraded `src/context/WorkPulseContext.tsx` with multiplexed Supabase Realtime subscriptions (`postgres_changes`) across all tables and automatic subscription cleanup on sign-out/unmount
+- [x] Built `src/components/layout/SyncStatusBadge.tsx` (`Syncing...`, `Synced`, `Offline`, `Sync failed`) and `src/components/layout/ConflictModal.tsx` for explicit stale-edit conflict resolution
 
-### Phase 6: Reports, Backup/Restore, Notifications & Settings
-- [x] Weekly & Monthly productivity summary generator
-- [x] CSV export for Tasks, Daily Logs, and Blockers
-- [x] JSON Backup export and JSON Restore with schema validation and confirmation modals
-- [x] In-app notification center for reminders, missed reports, blockers, and carried forward tasks
-- [x] User Settings for profile, timezone, schedules, and sample data reset/wipe
+### Phase 7: Offline Queue & PWA Recovery
+- [x] Added user-scoped offline mutation queue with operation coalescing/deduplication and automatic flush on `online` recovery
+- [x] Updated `public/sw.js` (`workpulse-app-v2`) to bypass caching on cross-origin Supabase API/Auth/Realtime endpoints while keeping mobile PWA installability and 10:00 PM weekday notifications intact
 
-### Phase 7: Verification, Production Build & Vercel Readiness
+### Phase 8 & 9: Verification, Production Build & Vercel Readiness
+- [x] Updated `vercel.json` with SPA route rewrites, security headers, and Service Worker cache headers
+- [x] Added `DEPLOYMENT.md` with Supabase SQL migration setup, Vercel environment variables, redirect URLs, and 12-scenario test checklist
 - [x] TypeScript type-check verification (`tsc -b`) - PASSED (0 errors)
-- [x] Production build validation (`npm run build` -> `dist/`) - PASSED (dist output verified)
-- [x] Code chunk splitting optimized (index: 188kB, charts: 543kB, icons: 26kB, css: 36kB)
-- [x] Responsive design check (Desktop sidebar, tablet grid collapse, mobile sliding navigation drawer)
-- [x] Vercel SPA routing configuration (`vercel.json`) and deployment documentation
+- [x] Production build validation (`npm run build` -> `dist/`) - PASSED

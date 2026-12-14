@@ -10,9 +10,11 @@ import {
   FileText,
   Settings,
   Flame,
-  Clock
+  Clock,
+  LogOut
 } from 'lucide-react';
 import { useWorkPulse } from '../../context/WorkPulseContext';
+import { useAuth } from '../../context/AuthContext';
 import { NavigationSection } from '../../types';
 
 interface NavItem {
@@ -24,7 +26,8 @@ interface NavItem {
 }
 
 export const Sidebar: React.FC = () => {
-  const { activeSection, setActiveSection, state, missedStats } = useWorkPulse();
+  const { activeSection, setActiveSection, state, missedStats, syncStatus } = useWorkPulse();
+  const { signOut } = useAuth();
 
   const openBlockersCount = state.blockers.filter(b => b.status !== 'Resolved').length;
   const missedCount = missedStats.missed.length;
@@ -144,13 +147,34 @@ export const Sidebar: React.FC = () => {
           </div>
         </div>
 
-        {/* Micro system status ticker */}
+        {/* Micro system status ticker & Sign Out */}
         <div className="mt-3 pt-2.5 border-t border-navy-500/60 flex items-center justify-between text-[10px] text-slate-450 font-mono">
           <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            STANDALONE LOCAL
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                syncStatus === 'offline'
+                  ? 'bg-gold-500'
+                  : syncStatus === 'error'
+                    ? 'bg-red-500'
+                    : 'bg-emerald-500 animate-pulse'
+              }`}
+            />
+            {syncStatus === 'offline'
+              ? 'OFFLINE MODE'
+              : syncStatus === 'syncing'
+                ? 'SYNCING...'
+                : syncStatus === 'error'
+                  ? 'SYNC ERROR'
+                  : 'CLOUD SYNCED'}
           </span>
-          <span className="text-gold-500/80 font-bold">V1.0</span>
+          <button
+            onClick={signOut}
+            className="flex items-center gap-1 text-slate-350 hover:text-red-400 transition-colors font-bold"
+            title="Sign out of workspace"
+          >
+            <LogOut className="w-3 h-3" />
+            <span>LOGOUT</span>
+          </button>
         </div>
       </div>
     </aside>

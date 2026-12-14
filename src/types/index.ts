@@ -17,6 +17,7 @@ export interface TaskProgressUpdate {
   timeSpentHours: number;
   notes: string;
   timestamp: string; // ISO string
+  updatedAt?: string;
 }
 
 export interface Task {
@@ -36,6 +37,7 @@ export interface Task {
   blockers?: string[];
   doubts?: string[];
   latestNotes?: string;
+  updatedAt?: string;
 }
 
 export interface DailyReportTaskEntry {
@@ -74,6 +76,7 @@ export interface TrackingSchedule {
   reminderTime: string; // HH:mm
   timezone: string;
   isActive: boolean;
+  updatedAt?: string;
 }
 
 export type BlockerSeverity = 'Critical' | 'High' | 'Medium' | 'Low';
@@ -90,6 +93,7 @@ export interface Blocker {
   status: BlockerStatus;
   resolutionNotes?: string;
   resolvedDate?: string;
+  updatedAt?: string;
 }
 
 export type DoubtStatus = 'To Discuss' | 'Discussed' | 'Resolved';
@@ -104,6 +108,7 @@ export interface Doubt {
   status: DoubtStatus;
   discussionNotes?: string;
   discussedDate?: string;
+  updatedAt?: string;
 }
 
 export interface LearningEntry {
@@ -115,6 +120,7 @@ export interface LearningEntry {
   resources: string;
   personalNotes: string;
   confidenceLevel: 1 | 2 | 3 | 4 | 5; // 1=Beginner, 5=Mastery
+  updatedAt?: string;
 }
 
 export type NotificationType =
@@ -134,6 +140,7 @@ export interface InAppNotification {
   read: boolean;
   linkSection?: NavigationSection;
   actionDate?: string; // Optional target date (e.g. for backfilling a missed report)
+  updatedAt?: string;
 }
 
 export interface UserSettings {
@@ -146,6 +153,7 @@ export interface UserSettings {
   defaultExpectedDays: number[];
   notificationEnabled?: boolean;
   excludeWeekends?: boolean;
+  updatedAt?: string;
 }
 
 export interface WorkPulseState {
@@ -170,3 +178,35 @@ export type NavigationSection =
   | 'learning'
   | 'reports'
   | 'settings';
+
+export type SyncStatus = 'synced' | 'syncing' | 'offline' | 'error';
+
+export type ConflictEntityType =
+  | 'work_log'
+  | 'task'
+  | 'blocker'
+  | 'doubt'
+  | 'learning_entry'
+  | 'schedule'
+  | 'profile';
+
+export interface SyncConflict {
+  id: string;
+  entityType: ConflictEntityType;
+  entityId: string;
+  entityLabel: string;
+  localPayload: any;
+  serverPayload: any;
+  serverUpdatedAt: string;
+  detectedAt: string;
+}
+
+export interface OfflineQueueItem {
+  opId: string;
+  entityType: ConflictEntityType | 'notification' | 'notifications_read_all';
+  action: 'upsert' | 'delete' | 'mark_all_read';
+  entityId: string;
+  payload: any;
+  expectedUpdatedAt?: string;
+  queuedAt: string;
+}

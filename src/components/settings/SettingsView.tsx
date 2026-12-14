@@ -20,9 +20,14 @@ import {
   Share2,
   PlusSquare,
   Info,
-  X
+  X,
+  Cloud,
+  LogOut,
+  RefreshCw,
+  Lock
 } from 'lucide-react';
 import { useWorkPulse } from '../../context/WorkPulseContext';
+import { useAuth } from '../../context/AuthContext';
 import { TrackingSchedule, TrackingFrequency } from '../../types';
 import { StorageService } from '../../services/storageService';
 import { CURRENT_DATE_STR } from '../../services/sampleData';
@@ -54,8 +59,14 @@ export const SettingsView: React.FC = () => {
     pwaState,
     installApp,
     sendTestNotification,
-    requestNotificationPermission
+    requestNotificationPermission,
+    syncStatus,
+    lastSyncedAt,
+    pendingSyncCount,
+    retrySync
   } = useWorkPulse();
+
+  const { user, isOwner, ownerClaimed, signOut } = useAuth();
 
   const [permissionStatus, setPermissionStatus] = useState(notificationService.getPermissionStatus());
   const [nextReminder, setNextReminder] = useState<NextReminderInfo>(() => notificationService.getNextWeekday10PM());
@@ -561,21 +572,69 @@ export const SettingsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Offline Data Controls & Sample Data Management */}
+          {/* Cloud Sync & Security Governance */}
           <div className="bg-navy-800 border border-navy-500 p-6">
-            <div className="flex items-center gap-2 pb-3 border-b border-navy-500 mb-4">
-              <RotateCcw className="w-4 h-4 text-gold-500" />
-              <h3 className="font-display text-lg tracking-wider text-cream-200">
-                STORAGE & DATA MANAGEMENT
-              </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-navy-500 mb-4">
+              <div className="flex items-center gap-2">
+                <Cloud className="w-4 h-4 text-gold-500" />
+                <h3 className="font-display text-lg tracking-wider text-cream-200">
+                  CLOUD SYNC & ACCOUNT SECURITY
+                </h3>
+              </div>
+
+              <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-emerald-500/20 border border-emerald-500/50 text-emerald-400">
+                RLS ENFORCED
+              </span>
             </div>
 
             <div className="space-y-4 text-xs text-slate-350">
+              <div className="p-3 bg-navy-900 border border-navy-600 space-y-1.5 font-mono">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-450">AUTHENTICATED ACCOUNT</span>
+                  <span className="text-cream-200 font-bold">{user?.email || 'Authenticated'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-450">WORKSPACE ACCESS</span>
+                  <span className="text-gold-400 flex items-center gap-1 font-bold">
+                    <Lock className="w-3 h-3" />
+                    {isOwner ? 'OWNER (PUBLIC SIGNUP LOCKED)' : ownerClaimed ? 'AUTHORIZED' : 'ACTIVE'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-450">SYNC STATUS</span>
+                  <span className="text-cream-200 uppercase">
+                    {syncStatus}
+                    {pendingSyncCount > 0 ? ` (${pendingSyncCount} QUEUED)` : ''}
+                    {lastSyncedAt ? ` • ${new Date(lastSyncedAt).toLocaleTimeString()}` : ''}
+                  </span>
+                </div>
+              </div>
+
               <p>
-                WorkPulse persists all records privately in your browser's LocalStorage under schema <code className="text-gold-400">v1.0.0</code>. No server sync or external APIs are involved.
+                WorkPulse synchronizes all tasks, work logs, schedules, and analytics privately in Supabase PostgreSQL with Row Level Security and live Realtime updates across your devices.
               </p>
 
-              <div className="pt-2 flex flex-col sm:flex-row gap-3">
+              <div className="pt-1 flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={retrySync}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy-900 hover:bg-navy-750 text-gold-400 border border-gold-500/60 font-mono text-xs font-bold transition-colors"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>SYNC NOW</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy-900 hover:bg-red-950/70 text-red-300 border border-red-500/60 font-mono text-xs font-bold transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5 text-red-400" />
+                  <span>SIGN OUT</span>
+                </button>
+              </div>
+
+              <div className="pt-3 border-t border-navy-600/60 flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={handleResetDemo}
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-navy-900 hover:bg-navy-750 text-gold-400 border border-gold-500/60 font-mono text-xs font-bold transition-colors"

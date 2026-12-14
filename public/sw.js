@@ -1,5 +1,5 @@
 // WorkPulse Progressive Web App Service Worker
-const CACHE_NAME = 'workpulse-app-v1';
+const CACHE_NAME = 'workpulse-app-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -38,10 +38,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: Stale-while-revalidate strategy for assets, Network-first for navigation
+// Fetch: Stale-while-revalidate strategy for static assets, Network-first for navigation
 self.addEventListener('fetch', (event) => {
   // Only handle GET requests and http/https schemes
   if (event.request.method !== 'GET' || !event.request.url.startsWith('http')) {
+    return;
+  }
+
+  const reqUrl = new URL(event.request.url);
+  // Never intercept or cache Supabase API / Auth / Realtime traffic
+  if (reqUrl.origin !== self.location.origin || reqUrl.pathname.startsWith('/auth/')) {
     return;
   }
 
